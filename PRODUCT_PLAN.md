@@ -11,6 +11,7 @@ Platform: macOS
 Shell integration: zsh (required for `cd`, `open`, `copy path` actions)
 Installer: `./scripts/install.sh`
 Release distribution: zip bundle with `way`, `install.sh`, and `README.md`
+Release packager: `./scripts/package-release.sh`
 
 ---
 
@@ -79,6 +80,11 @@ Release distribution: zip bundle with `way`, `install.sh`, and `README.md`
 - Installer places the binary at `~/.local/bin/way`
 - Legacy PathPilot cache migration supported
 
+### Release packaging
+- Maintainer packaging is produced by `./scripts/package-release.sh`
+- Generated artifacts live under `/releases/`
+- `/releases/` is ignored by Git
+
 ---
 
 ## Frozen features
@@ -135,6 +141,7 @@ Before any change:
 - [ ] `cargo clippy` — no warnings
 - [ ] `./scripts/install.sh` is the single public install path for RC users
 - [ ] Release zip contains `way`, `install.sh`, and `README.md`
+- [ ] `./scripts/package-release.sh` produces the RC zip under `/releases/`
 - [ ] Installer places the binary at `~/.local/bin/way`
 - [ ] Installer updates `~/.zshrc` idempotently for PATH and shell integration
 - [ ] No-arg launch opens at the current working directory

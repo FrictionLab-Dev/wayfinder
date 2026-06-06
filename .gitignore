@@ -1,4 +1,5 @@
 /target
+/releases/
 .DS_Store
 ._*
 .idea/

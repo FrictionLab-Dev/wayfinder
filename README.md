@@ -76,6 +76,14 @@ Notes:
 - `Tab` then `c` requires shell integration because the binary cannot change the parent shell by itself.
 - `Enter` on a file and `Tab` then `s` are direct Rust/macOS actions and do not need the shell wrapper.
 
+## Maintainer release packaging
+
+```sh
+./scripts/package-release.sh v0.1.0-rc1 macos-arm64
+```
+
+This creates a release zip under `releases/<version>/`.
+
 ## Search scopes
 
 Wayfinder now has two integrated search scopes that share the same search field:
