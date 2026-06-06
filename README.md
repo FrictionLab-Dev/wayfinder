@@ -8,34 +8,72 @@ The preferred public command is `way`.
 
 ## Setup
 
-Install the raw binary:
+Wayfinder has one public installer:
 
 ```sh
-cargo install --path . --force --bin way
+./scripts/install.sh
 ```
 
-Install zsh shell integration:
+The installer:
+
+- installs or replaces `~/.local/bin/way`
+- uses a bundled `way` binary when one is shipped beside `install.sh`
+- otherwise builds from source with Cargo
+- installs the zsh shell integration automatically
+- adds `~/.local/bin` to `PATH` in `~/.zshrc` if needed
+- backs up `~/.zshrc` before changing managed Wayfinder blocks
+- is safe to re-run when upgrading Wayfinder
+
+### Release zip install
+
+Release zip installs do not require Cargo.
 
 ```sh
-./scripts/install-shell-integration.sh
+unzip wayfinder-v0.1.0-rc1-macos-arm64.zip
+cd wayfinder-v0.1.0-rc1-macos-arm64
+./install.sh
+source ~/.zshrc
+way
+```
+
+### Source install
+
+Source installs require Rust/Cargo.
+
+```sh
+git clone <repo-url>
+cd wayfinder
+./scripts/install.sh
+source ~/.zshrc
+way
+```
+
+After install, activate the shell function in your current terminal:
+
+```sh
 source ~/.zshrc
 ```
+
+Or just open a new terminal.
 
 Verify the preferred command:
 
 ```sh
-which way
 type way
 way
 ```
 
 Notes:
 
-- `cargo install --path . --force --bin way` installs the raw Wayfinder binary.
-- The shell integration is required for `Tab` then `c`, `Tab` then `o`, and `Tab` then `p`.
+- `./scripts/install.sh` is the only normal install path for this release candidate.
+- Release zip installs use the bundled `way` binary beside `install.sh` and do not need Cargo.
+- Source installs build `way` from source and do need Cargo.
+- Re-running the installer is safe, idempotent, and replaces/upgrades the installed `~/.local/bin/way`.
 - The wrapper uses a temp file plus `WAY_RESULT_FILE` because capturing stdout would break a full-screen TUI.
-- `type way` should show a shell function after integration.
-- The real binary usually lives at `$HOME/.cargo/bin/way`.
+- `type way` should show a shell function after activation.
+- The installed binary path is `~/.local/bin/way`.
+- The installer automatically installs shell integration for `Tab` then `c`, `Tab` then `o`, and `Tab` then `p`.
+- `Tab` then `c` requires shell integration because the binary cannot change the parent shell by itself.
 - `Enter` on a file and `Tab` then `s` are direct Rust/macOS actions and do not need the shell wrapper.
 
 ## Search scopes
@@ -139,7 +177,7 @@ Action mode:
 Running the raw binary directly, for example:
 
 ```zsh
-$HOME/.cargo/bin/way
+$HOME/.local/bin/way
 ```
 
 will launch the TUI correctly, but not every action is executed directly by Rust.
@@ -157,66 +195,17 @@ will launch the TUI correctly, but not every action is executed directly by Rust
 
 Without shell integration, emitted actions like `cd:/path`, `open:/path`, and `copy:/path` will just print their protocol string and then exit.
 
-`cargo install --path . --force --bin way` installs the raw binary. The shell integration step is required for `Tab` then `c`, `Tab` then `o`, and `Tab` then `p` to do something visible in a normal shell session.
+The installer places the raw binary at `~/.local/bin/way`. The shell integration is required for `Tab` then `c`, `Tab` then `o`, and `Tab` then `p` to do something visible in a normal shell session.
 
 ## zsh shell integration
 
-The installer script writes a managed `way` wrapper function into `~/.zshrc`. The wrapper calls the real binary by absolute path and handles:
+`./scripts/install.sh` writes managed `Wayfinder` blocks into `~/.zshrc`. Re-running the installer updates those blocks in place instead of appending duplicates.
+
+The shell wrapper calls the installed binary at `~/.local/bin/way` and handles:
 
 - `cd:/path` by running `cd` in your current shell
 - `open:/path` by calling macOS `open`
 - `copy:/path` by piping the path to `pbcopy`
 - `WAY_RESULT_FILE` by passing a temp-file path to the Rust binary, so the wrapper can receive emitted actions without stealing TUI stdout
 
-If you prefer to install the wrapper manually, this is the function the installer adds. Replace the binary path if your real `way` binary is not at the default Cargo location:
-
-```zsh
-_wayfinder_dispatch() {
-  local wayfinder_bin="$HOME/.cargo/bin/way"
-  local result_file
-  local result=""
-  local exit_status
-
-  result_file="$(mktemp -t way-result.XXXXXX)" || return 1
-
-  WAY_RESULT_FILE="$result_file" "$wayfinder_bin" "$@"
-  exit_status=$?
-
-  if [[ -f "$result_file" ]]; then
-    result="$(cat "$result_file")"
-    rm -f "$result_file"
-  fi
-
-  if [[ $exit_status -ne 0 ]]; then
-    return $exit_status
-  fi
-
-  case "$result" in
-    cd:*)
-      cd "${result#cd:}"
-      ;;
-    open:*)
-      open "${result#open:}"
-      ;;
-    copy:*)
-      printf "%s" "${result#copy:}" | pbcopy
-      ;;
-    "")
-      ;;
-    *)
-      printf "%s\n" "$result"
-      ;;
-  esac
-}
-
-way() {
-  _wayfinder_dispatch "$@"
-}
-```
-
-If you already installed the older wrapper, re-run:
-
-```zsh
-./scripts/install-shell-integration.sh
-source ~/.zshrc
-```
+This is why the binary alone cannot change the parent shell directory: `Tab` then `c` works by emitting a result that the shell function interprets after the TUI exits.

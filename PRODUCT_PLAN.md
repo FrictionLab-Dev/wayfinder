@@ -9,6 +9,8 @@ Command: `way`
 Language: Rust
 Platform: macOS
 Shell integration: zsh (required for `cd`, `open`, `copy path` actions)
+Installer: `./scripts/install.sh`
+Release distribution: zip bundle with `way`, `install.sh`, and `README.md`
 
 ---
 
@@ -72,7 +74,9 @@ Shell integration: zsh (required for `cd`, `open`, `copy path` actions)
 
 ### Shell integration
 - zsh wrapper handles `cd:`, `open:`, `copy:` protocol strings
-- Installer: `./scripts/install-shell-integration.sh`
+- Single public installer: `./scripts/install.sh`
+- Release zip is the expected RC distribution path
+- Installer places the binary at `~/.local/bin/way`
 - Legacy PathPilot cache migration supported
 
 ---
@@ -129,6 +133,10 @@ Before any change:
 - [ ] `cargo build` — clean
 - [ ] `cargo test` — all pass
 - [ ] `cargo clippy` — no warnings
+- [ ] `./scripts/install.sh` is the single public install path for RC users
+- [ ] Release zip contains `way`, `install.sh`, and `README.md`
+- [ ] Installer places the binary at `~/.local/bin/way`
+- [ ] Installer updates `~/.zshrc` idempotently for PATH and shell integration
 - [ ] No-arg launch opens at the current working directory
 - [ ] `q` in browse/search mode types into the search (does NOT quit)
 - [ ] `q` in action mode quits cleanly
@@ -141,8 +149,8 @@ Before any change:
 - [ ] `Tab` → `o` open works with shell integration
 - [ ] `Tab` → `p` copy path works with shell integration
 - [ ] `Tab` → `s` reveal in Finder works without shell integration
-- [ ] Shell integration installer runs cleanly on a fresh shell
-- [ ] Shell integration installer is idempotent (re-running does not duplicate the block)
+- [ ] Single installer runs cleanly on a fresh shell
+- [ ] Single installer is idempotent (re-running does not duplicate the managed blocks)
 - [ ] Legacy PathPilot cache migration does not crash
 - [ ] Global search toggles correctly between local and global scope
 - [ ] Global index rebuild works from action mode
