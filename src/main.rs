@@ -9,7 +9,6 @@ use std::{
     env,
     error::Error,
     io::{self, Stdout},
-    path::PathBuf,
     process::Command,
     time::Duration,
 };
@@ -25,12 +24,8 @@ use ratatui::{Terminal, backend::CrosstermBackend};
 type CrosstermTerminal = Terminal<CrosstermBackend<Stdout>>;
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let start_path = env::args_os().nth(1).map(PathBuf::from);
-
-    let mut app = match start_path {
-        Some(path) => App::new(path)?,
-        None => App::new(default_start_path()).or_else(|_| App::new(PathBuf::from(".")))?,
-    };
+    let start_path = fs::resolve_launch_path(env::args_os().nth(1).map(Into::into));
+    let mut app = App::new(start_path)?;
     {
         let mut terminal = TerminalSession::enter()?;
         run_app(terminal.terminal_mut(), &mut app)?;
@@ -142,11 +137,4 @@ fn emit_result(result: String) -> Result<(), Box<dyn Error>> {
     }
 
     Ok(())
-}
-
-fn default_start_path() -> PathBuf {
-    env::var_os("HOME")
-        .map(PathBuf::from)
-        .map(|home| home.join("Desktop"))
-        .unwrap_or_else(|| PathBuf::from("."))
 }

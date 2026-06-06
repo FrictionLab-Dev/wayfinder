@@ -17,7 +17,6 @@ pub fn handle_key(app: &mut App, key: KeyEvent) -> bool {
     }
 
     match key.code {
-        KeyCode::Char('q') if key.modifiers.is_empty() => true,
         KeyCode::Tab => {
             app.mode = Mode::Action;
             false
@@ -126,6 +125,35 @@ mod tests {
 
         assert!(should_quit);
         assert_eq!(app.search_scope, SearchScope::Global);
+        assert!(app.exit_action.is_none());
+    }
+
+    #[test]
+    fn plain_q_updates_search_in_browse_mode_instead_of_quitting() {
+        let mut app = test_app();
+
+        let should_quit = handle_key(
+            &mut app,
+            KeyEvent::new(KeyCode::Char('q'), KeyModifiers::empty()),
+        );
+
+        assert!(!should_quit);
+        assert_eq!(app.query, "q");
+        assert_eq!(app.mode, Mode::Browse);
+        assert!(app.exit_action.is_none());
+    }
+
+    #[test]
+    fn plain_q_quits_in_action_mode() {
+        let mut app = test_app();
+        app.mode = Mode::Action;
+
+        let should_quit = handle_key(
+            &mut app,
+            KeyEvent::new(KeyCode::Char('q'), KeyModifiers::empty()),
+        );
+
+        assert!(should_quit);
         assert!(app.exit_action.is_none());
     }
 
