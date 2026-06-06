@@ -112,13 +112,13 @@ Future direction:
 
 Normal mode:
 
-- type to search
+- type to search (all printable characters, including `q`, go into the search query)
 - `↑↓` move selection
 - `Enter` opens a file or jumps into the selected folder
 - `Esc` clears search or goes up in local scope
 - `Esc` returns to local scope from global scope
 - `Tab` enters action mode
-- `q` quits
+- `Ctrl+C` quits from any mode
 
 Action mode:
 

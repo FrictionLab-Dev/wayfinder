@@ -339,7 +339,7 @@ impl App {
     }
 
     pub fn browse_footer_line(&self) -> &'static str {
-        "type search · ↑↓ move · Enter open/jump · Tab actions · q quit"
+        "type search · ↑↓ move · Enter open/jump · Tab actions"
     }
 
     pub fn action_footer_line(&self) -> &'static str {
@@ -703,7 +703,7 @@ mod tests {
         time::{SystemTime, UNIX_EPOCH},
     };
 
-    use super::{App, SearchScope};
+    use super::{App, ExitAction, SearchScope};
 
     #[test]
     fn local_row_display_uses_distinct_folder_and_file_icons() {
@@ -773,6 +773,72 @@ mod tests {
         let display = app.row_display(item, 28);
         assert!(display.name.chars().count() <= 28);
         assert!(display.path.as_ref().expect("global path").chars().count() <= 28);
+    }
+
+    #[test]
+    fn enter_selected_on_file_sets_open_file_exit_action() {
+        let mut app = test_app();
+        // items: [docs/ (dir), very-long-filename-for-ui-tests.txt (file)] after sort
+        app.selected = 1;
+        let expected_path = app.selected_item().expect("file item").path.clone();
+
+        app.enter_selected();
+
+        assert!(
+            matches!(&app.exit_action, Some(ExitAction::OpenFile(path)) if *path == expected_path)
+        );
+    }
+
+    #[test]
+    fn enter_selected_on_directory_navigates_into_it() {
+        let mut app = test_app();
+        // selected=0 is docs/ after sort
+        let expected_path = app.selected_item().expect("dir item").path.clone();
+
+        app.enter_selected();
+
+        assert_eq!(app.current_path, expected_path);
+        assert!(app.exit_action.is_none());
+    }
+
+    #[test]
+    fn action_reveal_selected_sets_reveal_in_finder_exit_action() {
+        let mut app = test_app();
+        let expected_path = app.selected_item().expect("item").path.clone();
+
+        app.action_reveal_selected();
+
+        assert!(
+            matches!(&app.exit_action, Some(ExitAction::RevealInFinder(path)) if *path == expected_path)
+        );
+    }
+
+    #[test]
+    fn action_cd_with_file_selected_targets_parent_directory() {
+        let mut app = test_app();
+        // items: [docs/ (dir), very-long-filename-for-ui-tests.txt (file)] after sort
+        app.selected = 1;
+        let expected_cd = format!("cd:{}", app.current_path.display());
+
+        app.action_cd_selected();
+
+        assert!(
+            matches!(&app.exit_action, Some(ExitAction::Emit(value)) if *value == expected_cd)
+        );
+    }
+
+    #[test]
+    fn action_cd_with_directory_selected_targets_that_directory() {
+        let mut app = test_app();
+        // selected=0 is docs/ after sort
+        let docs_path = app.selected_item().expect("dir item").path.clone();
+        let expected_cd = format!("cd:{}", docs_path.display());
+
+        app.action_cd_selected();
+
+        assert!(
+            matches!(&app.exit_action, Some(ExitAction::Emit(value)) if *value == expected_cd)
+        );
     }
 
     fn test_app() -> App {

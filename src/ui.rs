@@ -6,7 +6,7 @@ use ratatui::{
     widgets::{Block, Borders, List, ListItem, ListState, Paragraph},
 };
 
-use crate::app::{App, Mode};
+use crate::app::App;
 
 const SELECTED_ROW: Color = Color::Rgb(177, 139, 255);
 const MUTED_TEXT: Style = Style::new().fg(Color::DarkGray);
@@ -29,7 +29,7 @@ struct LayoutHeights {
 
 pub fn render(frame: &mut Frame, app: &App) {
     let area = frame.area();
-    let footer_lines = footer_lines_for_width(app.footer_text(), area.width as usize, app.mode);
+    let footer_lines = footer_lines_for_width(app.footer_text(), area.width as usize);
     let layout = compute_layout_heights(area.height, footer_lines.len() as u16);
     let title_width = area.width.saturating_sub(14) as usize;
 
@@ -266,17 +266,13 @@ fn truncate_to_width(value: &str, max_width: usize) -> String {
     format!("{head}…")
 }
 
-fn footer_lines_for_width(text: &str, width: usize, mode: Mode) -> Vec<String> {
+fn footer_lines_for_width(text: &str, width: usize) -> Vec<String> {
     if width == 0 {
         return Vec::new();
     }
 
-    let max_lines = match mode {
-        Mode::Browse => 2,
-        Mode::Action => 2,
-    };
     let segments = text.split(" · ").collect::<Vec<_>>();
-    wrap_segments(&segments, width, max_lines)
+    wrap_segments(&segments, width, 2)
 }
 
 fn wrap_segments(segments: &[&str], width: usize, max_lines: usize) -> Vec<String> {
@@ -349,8 +345,6 @@ fn display_width(value: &str) -> usize {
 
 #[cfg(test)]
 mod tests {
-    use crate::app::Mode;
-
     use super::{compute_layout_heights, footer_lines_for_width, truncate_to_width};
 
     #[test]
@@ -379,7 +373,6 @@ mod tests {
         let lines = footer_lines_for_width(
             "action mode · c cd · o open · p copy path · s show in Finder · f search scope · r rebuild index · Option+r engine · q quit · Esc cancel",
             72,
-            Mode::Action,
         );
 
         assert_eq!(lines.len(), 2);
