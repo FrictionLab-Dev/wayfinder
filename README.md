@@ -1,219 +1,260 @@
 # Wayfinder
 
-Wayfinder is the Friction Lab directory navigator for macOS.
+**Navigate your terminal like a map, not a maze.**
 
-The preferred public command is `way`.
+Wayfinder is a keyboard-driven file and folder navigator for macOS terminals, built by [Friction Lab](https://frictionlab.dev). It gives developers a Finder-like way to move through projects from the terminal, while keeping shell-native actions like `cd`, open, copy path, and reveal in Finder one keystroke away.
 
-`way` is a Rust TUI directory navigator for macOS.
+> Wayfinder v0.1.0-rc1 · macOS · zsh · Rust TUI
 
-## Setup
+---
 
-Wayfinder has one public installer:
+## Screenshots
 
-```sh
-./scripts/install.sh
-```
+> 📷 _Screenshot placeholder: Wayfinder browsing a project folder._
 
-The installer:
+> 📷 _Screenshot placeholder: Action mode showing cd, open, copy path, and reveal commands._
 
-- installs or replaces `~/.local/bin/way`
-- uses a bundled `way` binary when one is shipped beside `install.sh`
-- otherwise builds from source with Cargo
-- installs the zsh shell integration automatically
-- adds `~/.local/bin` to `PATH` in `~/.zshrc` if needed
-- backs up `~/.zshrc` before changing managed Wayfinder blocks
-- is safe to re-run when upgrading Wayfinder
+---
 
-### Release zip install
+## Why Wayfinder
 
-Release zip installs do not require Cargo.
+Terminal navigation is powerful, but it is not always fast. Moving through a deep project often means chaining `ls`, `cd`, `find`, `pwd`, `open`, and copy-paste operations just to get to the file or folder you already know visually.
+
+Finder is visual, but it is disconnected from your shell. Fuzzy finders are fast, but they usually focus on opening files rather than changing your terminal context. Wayfinder sits between those workflows: it gives you a keyboard-first navigation view while still letting the shell remain the source of truth.
+
+Use Wayfinder when you want to:
+
+- jump around a project without repeatedly typing paths
+- preview folder structure before deciding where to go
+- `cd` into a selected folder from a full-screen TUI
+- open files or folders without leaving the terminal
+- reveal an item in Finder when the visual location matters
+- copy a path without manually selecting terminal text
+
+---
+
+## How Wayfinder compares
+
+Wayfinder is not trying to replace every navigation tool. It focuses on one specific workflow: visual terminal navigation with shell-aware actions.
+
+| Tool / workflow | Best at | Where Wayfinder differs |
+|-----------------|---------|--------------------------|
+| `cd`, `ls`, `find` | Universal shell navigation | Wayfinder gives you an interactive view and reduces path typing. |
+| Finder | Visual browsing | Wayfinder keeps you inside the terminal and can update your shell directory. |
+| `fzf`-style pickers | Fast fuzzy selection | Wayfinder is folder-navigation first, with action mode for `cd`, open, copy, and reveal. |
+| `nnn` / `ranger`-style file managers | Full terminal file management | Wayfinder is intentionally smaller: navigate, search, open, copy, reveal, and `cd`. |
+| `zoxide` / `autojump` | Jumping to frequently used directories | Wayfinder helps when you want to inspect and choose, not only jump by history. |
+
+Wayfinder is intentionally not a full file manager. It does not try to move, rename, delete, or edit files. That keeps the tool focused, predictable, and safe for daily terminal navigation.
+
+## Highlights
+
+- Finder-like navigation inside a terminal TUI
+- Launches in the current working directory
+- Keyboard-first browsing with search-as-you-type filtering
+- Local search for the current folder and global search for common developer roots
+- Shell-integrated `cd` into selected folders
+- Open files and folders with default macOS behavior
+- Copy paths and reveal selected items in Finder
+- Single installer for release users; Cargo only needed for source installs
+- Focused macOS + zsh release candidate
+
+---
+
+## Installation
+
+### Release zip (no Cargo required)
+
+Download the latest release zip from the [releases page](../../releases), then:
 
 ```sh
 unzip wayfinder-v0.1.0-rc1-macos-arm64.zip
 cd wayfinder-v0.1.0-rc1-macos-arm64
 ./install.sh
 source ~/.zshrc
-way
 ```
 
-### Source install
-
-Source installs require Rust/Cargo.
+### Source install (requires Rust / Cargo)
 
 ```sh
 git clone <repo-url>
 cd wayfinder
 ./scripts/install.sh
 source ~/.zshrc
+```
+
+The installer:
+
+- Installs or replaces `~/.local/bin/way`
+- Adds `~/.local/bin` to `PATH` in `~/.zshrc` if needed
+- Installs zsh shell integration into `~/.zshrc` automatically
+- Backs up `~/.zshrc` before modifying it
+- Is safe to re-run when upgrading Wayfinder
+
+After the installer finishes, run `source ~/.zshrc` or open a new terminal to activate the `way` command.
+
+The installer is safe to re-run and will update the existing `~/.local/bin/way` binary in place.
+
+Verify the install:
+
+```sh
+type way   # should show: way is a shell function
 way
 ```
 
-After install, activate the shell function in your current terminal:
+---
+
+## Quick start
 
 ```sh
-source ~/.zshrc
-```
-
-Or just open a new terminal.
-
-Verify the preferred command:
-
-```sh
-type way
 way
 ```
 
-Notes:
+Wayfinder opens in the current directory. Type to search. Use arrow keys to move. Press `Enter` to open a file or navigate into a folder. Press `Tab` to open Action mode.
 
-- `./scripts/install.sh` is the only normal install path for this release candidate.
-- Release zip installs use the bundled `way` binary beside `install.sh` and do not need Cargo.
-- Source installs build `way` from source and do need Cargo.
-- Re-running the installer is safe, idempotent, and replaces/upgrades the installed `~/.local/bin/way`.
-- The wrapper uses a temp file plus `WAY_RESULT_FILE` because capturing stdout would break a full-screen TUI.
-- `type way` should show a shell function after activation.
-- The installed binary path is `~/.local/bin/way`.
-- The installer automatically installs shell integration for `Tab` then `c`, `Tab` then `o`, and `Tab` then `p`.
-- `Tab` then `c` requires shell integration because the binary cannot change the parent shell by itself.
-- `Enter` on a file and `Tab` then `s` are direct Rust/macOS actions and do not need the shell wrapper.
+---
 
-## Maintainer release packaging
+## Keyboard shortcuts
 
-```sh
-./scripts/package-release.sh v0.1.0-rc1 macos-arm64
-```
+### Normal mode
 
-This creates a release zip under `releases/<version>/`.
+| Key | Action |
+|-----|--------|
+| Type any character | Filter the current folder |
+| `↑` / `↓` | Move selection |
+| `Enter` | Open file · or navigate into folder |
+| `Esc` | Clear search · go up one level · return from global search |
+| `Tab` | Enter Action mode |
+| `Ctrl+C` | Quit (works from any mode) |
 
-## Search scopes
+> All printable characters — including `q` — go into the search field in Normal mode. `q` only quits in Action mode.
 
-Wayfinder now has two integrated search scopes that share the same search field:
+### Action mode
 
-- Local search filters only the current folder level.
-- Global search uses the Wayfinder index by default.
-- Spotlight acts as a macOS fallback engine.
+Press `Tab` from Normal mode to enter Action mode. Press `Esc` or `Tab` again to return.
 
-Toggle scope with:
+| Key | Action |
+|-----|--------|
+| `c` | `cd` into the selected folder (or its parent if a file is selected) |
+| `o` | Open the selected item with its default macOS app |
+| `p` | Copy the selected path to clipboard |
+| `s` | Reveal the selected item in Finder |
+| `f` | Toggle local / global search scope |
+| `r` | Rebuild global index (in global scope only) |
+| `q` | Quit |
+| `Esc` / `Tab` | Return to Normal mode |
 
-```text
-Tab → f
-```
+---
 
-Switch the global engine with:
+## Open vs Reveal
 
-```text
-Option+r
-```
+- **`o` — open** equivalent to `open <path>`. Opens the item with its default macOS handler. A file opens in its default app; a folder opens in Finder.
+- **`s` — show in Finder** equivalent to `open -R <path>`. Opens the containing folder in Finder with the item highlighted.
 
-Default global roots:
+---
+
+## Search
+
+Wayfinder has two search scopes that share the same input field.
+
+**Local search** (default) filters the current folder as you type.
+
+**Global search** searches across your developer roots. Toggle with `Tab` → `f`.
+
+### Global search
+
+Default roots:
 
 - `~/Desktop`
 - `~/Documents`
 - `~/Downloads`
 
-Persistent global index cache:
+Two engines are available:
 
-- `~/Library/Caches/Friction Lab/Wayfinder/global_index.json`
+| Engine | Notes |
+|--------|-------|
+| Wayfinder index (default) | Builds on first use, caches results, skips noisy folders |
+| Spotlight | macOS system index; depends on Spotlight privacy settings |
 
-Current development paths:
+Switch engines: `Option+r`
 
-- Wayfinder writes its cache to `~/Library/Caches/Friction Lab/Wayfinder/global_index.json`
-- If the new cache is missing, Wayfinder can still read the legacy PathPilot cache and will write refreshed caches back to the new Friction Lab path.
+> Some terminals require **Use Option as Meta key** to be enabled for `Option+r` to work.
 
-Global search is intentionally conservative:
+Rebuild the Wayfinder index: `Tab` → `r` (in global scope)
 
-- it does not scan your whole home directory
-- it skips noisy folders such as `.git`, `node_modules`, `target`, `dist`, `DerivedData`, `.cache`, and `cmake-build-*`
-- it does not follow symlinks blindly
-- cached paths may remain until the next rebuild, even if files move or disappear
+The Wayfinder index is conservative:
 
-Engine notes:
+- Does not scan your entire home directory
+- Skips `.git`, `node_modules`, `target`, `dist`, `DerivedData`, `__pycache__`, `cmake-build-*`
+- Does not follow symlinks
+- Cache path: `~/Library/Caches/Friction Lab/Wayfinder/global_index.json`
 
-- the current Wayfinder index is better for developer folders that Spotlight may miss
-- Spotlight depends on macOS indexing status and privacy settings
-- some terminals may require enabling "Use Option as Meta key" for `Option+r`
+In global search, `Enter` on a folder navigates into it and returns to local scope. `Enter` on a file opens it directly.
 
-Global results show both the item name and its path so same-name files and folders can be distinguished easily.
+---
 
-If the cache is missing, malformed, or incompatible, Wayfinder falls back to incremental indexing and writes a fresh cache when the scan completes.
+## Shell integration
 
-Wayfinder's current custom index is intended for developer folders that Spotlight may miss or not prioritize well.
+The `way` command is a zsh shell function installed by `./install.sh`. The installer handles everything — no separate shell integration step is needed.
 
-When you are in global search:
+**Why is shell integration needed for `Tab` → `c`?**
 
-- `Enter` on a folder switches back to local scope inside that folder
-- `Enter` on a file opens it with the default macOS app
-- `Tab` then `r` rebuilds the custom global index
-- `Option+r` switches between the Wayfinder index and Spotlight
+A binary process cannot change the working directory of its parent shell. The `way` shell function wraps the Wayfinder binary, captures its result after the TUI exits, and runs `cd` on your behalf. The same mechanism handles `Tab` → `o` (calls `open`) and `Tab` → `p` (calls `pbcopy`).
 
-Future direction:
+`Enter` on a file and `Tab` → `s` (Finder reveal) are executed directly by Wayfinder and do not need the shell function.
 
-- custom roots may later come from `~/Library/Application Support/Friction Lab/Wayfinder/wayfinder.toml`
-- likely format:
+The installer writes two managed blocks into `~/.zshrc`:
 
-  ```toml
-  global_roots = ["~/Desktop", "~/Documents", "~/Downloads", "~/Desktop/Friction Lab"]
-  ```
+- A PATH block that adds `~/.local/bin` to `PATH`
+- A shell integration block that defines the `way` function
 
-## Key behavior
+Re-running the installer replaces these blocks in place and does not create duplicates.
 
-Normal mode:
+---
 
-- type to search (all printable characters, including `q`, go into the search query)
-- `↑↓` move selection
-- `Enter` opens a file or jumps into the selected folder
-- `Esc` clears search or goes up in local scope
-- `Esc` returns to local scope from global scope
-- `Tab` enters action mode
-- `Ctrl+C` quits from any mode
+## Maintainer: release packaging
 
-Action mode:
+> This section is for Friction Lab maintainers only.
 
-- `f` toggles local/global search scope
-- `r` rebuilds the global index when you are in global scope
-- `Option+r` switches the global engine
-- `c` emits `cd:/path`
-- `o` opens or uses the selected item with default macOS behavior
-  - folder: opens that folder in Finder
-  - file: opens that file with its default app
-- `p` emits `copy:/path`
-- `s` shows where the selected item is in Finder
-  - opens the containing folder
-  - highlights the selected item
-
-## Action model
-
-Running the raw binary directly, for example:
-
-```zsh
-$HOME/.local/bin/way
+```sh
+./scripts/package-release.sh v0.1.0-rc1 macos-arm64
 ```
 
-will launch the TUI correctly, but not every action is executed directly by Rust.
+Produces a GitHub-release-ready zip under `releases/<version>/`. Generated release artifacts are ignored by Git.
 
-- `Enter` on a file is executed directly by Rust after terminal restore using macOS `open`.
-- `Tab` then `s` is executed directly by Rust after terminal restore using `open -R`.
-- `Tab` then `o` means "open/use this item" with default macOS behavior.
-  - folder: equivalent to `open <path>`
-  - file: equivalent to `open <path>`
-- `Tab` then `s` means "show/reveal where this item is" in Finder.
-  - equivalent to `open -R <path>`
-- `Tab` then `c` emits `cd:/path` and needs shell integration to actually change your current shell directory.
-- `Tab` then `o` emits `open:/path` and needs shell integration if you want that action to execute when using the raw binary.
-- `Tab` then `p` emits `copy:/path` and needs shell integration if you want that action to copy to the clipboard when using the raw binary.
+If `README.md` has changed since the last package run, regenerate the release zip before uploading.
 
-Without shell integration, emitted actions like `cd:/path`, `open:/path`, and `copy:/path` will just print their protocol string and then exit.
+---
 
-The installer places the raw binary at `~/.local/bin/way`. The shell integration is required for `Tab` then `c`, `Tab` then `o`, and `Tab` then `p` to do something visible in a normal shell session.
+## Release status
 
-## zsh shell integration
+Wayfinder v0.1.0-rc1 is a **release candidate**.
 
-`./scripts/install.sh` writes managed `Wayfinder` blocks into `~/.zshrc`. Re-running the installer updates those blocks in place instead of appending duplicates.
+- Platform: macOS
+- Shell: zsh
+- Status: release candidate / pre-release
+- Feature expansion is paused while the tool is tested and hardened
+- Shell integration is required for `Tab` → `c`, `Tab` → `o`, and `Tab` → `p`
+- Feedback and bug reports are welcome — see below
 
-The shell wrapper calls the installed binary at `~/.local/bin/way` and handles:
+---
 
-- `cd:/path` by running `cd` in your current shell
-- `open:/path` by calling macOS `open`
-- `copy:/path` by piping the path to `pbcopy`
-- `WAY_RESULT_FILE` by passing a temp-file path to the Rust binary, so the wrapper can receive emitted actions without stealing TUI stdout
+## Support and feedback
 
-This is why the binary alone cannot change the parent shell directory: `Tab` then `c` works by emitting a result that the shell function interprets after the TUI exits.
+Wayfinder is in release-candidate testing. If you run into issues, have feedback, or want to request a feature:
+
+- **GitHub Issues** — bugs, installation problems, feature requests
+- **Email** — [contact@frictionlab.dev](mailto:contact@frictionlab.dev) for general feedback or private reports
+
+When reporting a bug, please include:
+
+- macOS version
+- terminal app and shell version
+- Wayfinder version (from the zip filename or git tag)
+- what you ran
+- what you expected
+- what actually happened
+
+---
+
+*Wayfinder is a [Friction Lab](https://frictionlab.dev) project.*
