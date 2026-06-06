@@ -126,9 +126,13 @@ Action mode:
 - `r` rebuilds the global index when you are in global scope
 - `Option+r` switches the global engine
 - `c` emits `cd:/path`
-- `o` emits `open:/path`
+- `o` opens or uses the selected item with default macOS behavior
+  - folder: opens that folder in Finder
+  - file: opens that file with its default app
 - `p` emits `copy:/path`
-- `s` reveals the selected item in Finder
+- `s` shows where the selected item is in Finder
+  - opens the containing folder
+  - highlights the selected item
 
 ## Action model
 
@@ -142,6 +146,11 @@ will launch the TUI correctly, but not every action is executed directly by Rust
 
 - `Enter` on a file is executed directly by Rust after terminal restore using macOS `open`.
 - `Tab` then `s` is executed directly by Rust after terminal restore using `open -R`.
+- `Tab` then `o` means "open/use this item" with default macOS behavior.
+  - folder: equivalent to `open <path>`
+  - file: equivalent to `open <path>`
+- `Tab` then `s` means "show/reveal where this item is" in Finder.
+  - equivalent to `open -R <path>`
 - `Tab` then `c` emits `cd:/path` and needs shell integration to actually change your current shell directory.
 - `Tab` then `o` emits `open:/path` and needs shell integration if you want that action to execute when using the raw binary.
 - `Tab` then `p` emits `copy:/path` and needs shell integration if you want that action to copy to the clipboard when using the raw binary.
